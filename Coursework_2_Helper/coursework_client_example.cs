@@ -112,8 +112,25 @@ namespace Messaging{
         }
     }
 
-    class TelemetryUpdate
+    public class TelemetryUpdate
     {
-    
+        /**
+         * Initially, these properties were copied from the coursework brief. I just added {get;set;}
+         * to them to make them public properties. Now they will work with the JSON.
+         */
+        public double Altitude {get; set;} = 0;  
+        //Altitude in ft.
+        public double Speed {get; set;} = 0;   
+        //Plane's speed in Knts. 
+        public double Pitch {get; set;} = 0;   
+        //Plane's pitch in degrees relative to horizon. Positive is planes pointing upwards, negative plane points 
+        //downwards. public double VerticalSpeed;   
+        //Plane's vertical speed in Feet per minute.
+        public double Throttle {get; set;} = 0;   
+        //Current throttle setting as a percentage (i.e., 0% no throttle, 100% full throttle).
+        public double  ElevatorPitch {get; set;} = 0;   
+        //Current Elevator Pitch in degrees. Positive creates upwards lift, negative downwards.
+        public int WarningCode {get; set;} = 0;   
+        //Warning code: 0 - No Warnings; 1 - Too Low (less than 1000ft); 2 - Stall.   
     }
 }

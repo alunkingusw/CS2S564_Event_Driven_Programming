@@ -102,6 +102,9 @@ public class NetworkHandler{
             int num_bytes = stream.Read(buffer, 0, 256);
             string response = Encoding.ASCII.GetString(buffer, 0, num_bytes);
             Console.WriteLine("Received message: " + response);
+            //we can decode to a TelemetryUpdate object here if we want.
+            Messaging.TelemetryUpdate telemetryUpdate = JsonSerializer.Deserialize(response,  AppJsonContext.Default.TelemetryUpdate);
+            Console.WriteLine("Testing decode: " + telemetryUpdate.Speed);
         }
     }
 }
@@ -115,7 +118,7 @@ public class NetworkHandler{
  * that serialisation is in the right format.
  */
 [JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+    PropertyNamingPolicy = JsonKnownNamingPolicy.PascalCase)]
 [JsonSerializable(typeof(ControlsUpdate))]
 [JsonSerializable(typeof(TelemetryUpdate))]
  internal partial class AppJsonContext:JsonSerializerContext{}

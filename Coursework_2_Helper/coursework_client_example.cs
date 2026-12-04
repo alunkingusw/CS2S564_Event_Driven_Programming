@@ -5,6 +5,18 @@
  * message serialisation / deserialisation.
  * you should take this code and use it to help you build a GUI that implements
  * a lot of the techniques to solve the coursework.
+---------------------------------------------------------------------------------------------
+ * The stages that this code goes through are as follows:
+ * 1) This program connects to the flight simulator (make sure you start listening first)
+ * 2) This program sends a "hello from client" string (not needed, but it's a good way
+ * to see it's working)
+ * 3) This program creates a new thread - using the static function Listen - which will read
+ * the incoming messages
+ * 4) This program starts the thread by passing the network stream set up in step 1)
+ * 5) This program's main thread then asks the user to enter a throttle and a pitch
+ * 6) The entered values are serialised into a JSON string and sent to the flight simulator.
+ * 7) Both threads are looping, so they constantly update until you quit.
+ --------------------------------------------------------------------------------------------
  */
 
 using System.Text;
@@ -30,24 +42,9 @@ string message = "Hello from client";
 byte[] data = Encoding.ASCII.GetBytes(message);
 stream.Write(data, 0, data.Length);
 
-//we will accept up to 256 bytes.
-byte[] buffer = new byte[256];
-
 //If we want to have the listener on a different thread (so that we don't get blocked with lots of messages)
 //we declare a thread here to deal with it. This is also demonstrated in the messenger program
 Thread listeningThread = null;
-
-/**
- * Now let's try sending some Control data - if we want the simulator
- * to respond to this, we need it to be connected, and to be started.
- * As a result (since this is a command line) we will wait for some
- * data to be sent to us
- */
-
-//read is a blocking call - the program waits for the client to send data.
-int num_bytes = stream.Read(buffer, 0, 256);
-string response = Encoding.ASCII.GetString(buffer, 0, num_bytes);
-Console.WriteLine("Received message: " + response);
 
 // we can set up the listener to deal with the incoming data.
 //we just need to have the code in a function. In this example, the function is called Listen.
@@ -56,17 +53,7 @@ Console.WriteLine("Received message: " + response);
 listeningThread = new Thread(new ParameterizedThreadStart(NetworkHandler.Listen));
 listeningThread.Start(stream);
 
-// now we know that the simulator is running
-// the code wouldn't get here if it wasn't!
-// let's construct the telemetry data - use the class from our control file
-Messaging.ControlsUpdate controlUpdate = new Messaging.ControlsUpdate(50, 0);
-
-//now we turn it into JSON
-string jsonString = JsonSerializer.Serialize(controlUpdate, AppJsonContext.Default.ControlsUpdate);
-
-//then we send the jsonString
-data = Encoding.ASCII.GetBytes(jsonString);
-stream.Write(data, 0, data.Length);
+//Now the listener has started, we can ask the client to type some data to send
 while (true)
 {
     double newThrottle = 0;
@@ -76,6 +63,7 @@ while (true)
     Console.WriteLine("Please enter new elevator pitch value (-5 to 5):");
     newElevatorPitch = Double.Parse(Console.ReadLine());
 
+    //construct and send a message to the flight simulator to update the controls.
     controlUpdate = new Messaging.ControlsUpdate(newThrottle, newElevatorPitch);
     //now we turn it into JSON
     jsonString = JsonSerializer.Serialize(controlUpdate, AppJsonContext.Default.ControlsUpdate);
@@ -105,6 +93,7 @@ public class NetworkHandler{
             //we can decode to a TelemetryUpdate object here if we want.
             Messaging.TelemetryUpdate telemetryUpdate = JsonSerializer.Deserialize(response,  AppJsonContext.Default.TelemetryUpdate);
             Console.WriteLine("Testing decode: " + telemetryUpdate.Speed);
+            //update your GUI here
         }
     }
 }

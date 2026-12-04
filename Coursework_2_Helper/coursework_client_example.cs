@@ -33,6 +33,10 @@ stream.Write(data, 0, data.Length);
 //we will accept up to 256 bytes.
 byte[] buffer = new byte[256];
 
+//If we want to have the listener on a different thread (so that we don't get blocked with lots of messages)
+//we declare a thread here to deal with it. This is also demonstrated in the messenger program
+Thread listeningThread = null;
+
 /**
  * Now let's try sending some Control data - if we want the simulator
  * to respond to this, we need it to be connected, and to be started.
@@ -44,6 +48,13 @@ byte[] buffer = new byte[256];
 int num_bytes = stream.Read(buffer, 0, 256);
 string response = Encoding.ASCII.GetString(buffer, 0, num_bytes);
 Console.WriteLine("Received message: " + response);
+
+// we can set up the listener to deal with the incoming data.
+//we just need to have the code in a function. In this example, the function is called Listen.
+//we can either pass the stream as an argument (See lecture 8 slide 10)
+// or we could put all this code and the function in the same class (see MessengerSolution)
+listeningThread = new Thread(new ParameterizedThreadStart(NetworkHandler.Listen));
+listeningThread.Start(stream);
 
 // now we know that the simulator is running
 // the code wouldn't get here if it wasn't!
@@ -74,6 +85,27 @@ while (true)
     stream.Write(data, 0, data.Length);
        
 }
+
+public class NetworkHandler{
+    /**
+    * This is the function that we call for ListeningThread to read incoming messages.
+    * Because reading incoming messages is a blocking call, we spin off a thread to allow
+    * our main thread to continue to do things.
+    * You Just need to figure out how to pass the stream to the thread.
+    * in this example, we pass it as an object argument (lecture 8 slide 10)
+    */
+    public static void Listen(Object objStream){
+        //we cast it to a network stream
+        NetworkStream stream  = objStream as NetworkStream;
+        while(true){
+            byte[] buffer = new byte[256];
+            int num_bytes = stream.Read(buffer, 0, 256);
+            string response = Encoding.ASCII.GetString(buffer, 0, num_bytes);
+            Console.WriteLine("Received message: " + response);
+        }
+    }
+}
+
 
 /**
  * C# throws a tantrum if we don't specify the way that we can serialise

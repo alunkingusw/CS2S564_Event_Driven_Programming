@@ -53,6 +53,11 @@ Thread listeningThread = null;
 listeningThread = new Thread(new ParameterizedThreadStart(NetworkHandler.Listen));
 listeningThread.Start(stream);
 
+// declare some variables we use
+Messaging.ControlsUpdate controlUpdate;
+string jsonString;
+
+
 //Now the listener has started, we can ask the client to type some data to send
 while (true)
 {

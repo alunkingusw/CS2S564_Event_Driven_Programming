@@ -85,6 +85,7 @@ while (true)
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(ControlsUpdate))]
+[JsonSerializable(typeof(TelemetryUpdate))]
  internal partial class AppJsonContext:JsonSerializerContext{}
 
 /**
